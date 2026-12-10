@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Calendar, Plus, RefreshCw } from 'lucide-react';
-import { getSingleUserTrack, getTracksByDate } from '../api/trackApi';
+import { deleteTrackEntry, getSingleUserTrack, getTracksByDate } from '../api/trackApi';
+import { getProfile } from '../api/userApi';
 import MacroSummaryCards from '../components/tracking/MacroSummaryCards';
 import MicroNutrientTable from '../components/tracking/MicroNutrientTable';
 import QuickLogFoodModal from '../components/tracking/QuickLogFoodModal';
@@ -17,7 +18,9 @@ export default function DashboardPage() {
   const [refreshTick, setRefreshTick] = useState(0);
   const [entries, setEntries] = useState([]);
   const [firstTrack, setFirstTrack] = useState(null);
+  const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
   const [showQuickLog, setShowQuickLog] = useState(false);
@@ -29,11 +32,13 @@ export default function DashboardPage() {
     Promise.all([
       getTracksByDate(userId, selectedDate),
       getSingleUserTrack(userId).catch(() => null),
+      getProfile().catch(() => null),
     ])
-      .then(([dailyData, singleTrack]) => {
+      .then(([dailyData, singleTrack, userProfile]) => {
         if (!active) return;
         setEntries(dailyData);
         setFirstTrack(singleTrack);
+        setProfile(userProfile);
         setError('');
       })
       .catch((err) => {
@@ -51,10 +56,11 @@ export default function DashboardPage() {
 
   const totals = useMemo(() => aggregateDailyNutrition(entries), [entries]);
 
-  // Populated userId on tracked records gives us user profile metrics (name, height, weight, age) when available
-  const populatedProfile = entries[0]?.userId && typeof entries[0].userId === 'object'
-    ? entries[0].userId
-    : null;
+  const populatedProfile =
+    profile ||
+    (entries[0]?.userId && typeof entries[0].userId === 'object'
+      ? entries[0].userId
+      : null);
 
   const triggerRefresh = () => {
     setLoading(true);
@@ -63,13 +69,28 @@ export default function DashboardPage() {
 
   const handleDateChange = (e) => {
     setLoading(true);
-    setSelectedDate(e.target.value);
+    setSelectedDate(e.target.value || getTodayInputDate());
   };
 
   const handleTrackedSuccess = (message) => {
     setToast(message);
     triggerRefresh();
     setTimeout(() => setToast(''), 3500);
+  };
+
+  const handleDeleteTrack = async (trackId) => {
+    setDeletingId(trackId);
+    setError('');
+    try {
+      const res = await deleteTrackEntry(trackId);
+      setToast(res?.message || 'Food entry removed');
+      triggerRefresh();
+      setTimeout(() => setToast(''), 3500);
+    } catch (err) {
+      setError(err.friendlyMessage || 'Failed to remove tracked food.');
+    } finally {
+      setDeletingId(null);
+    }
   };
 
   return (
@@ -129,6 +150,8 @@ export default function DashboardPage() {
         <TrackedFoodList
           entries={entries}
           loading={loading}
+          deletingId={deletingId}
+          onDeleteTrack={handleDeleteTrack}
           onOpenQuickLog={() => setShowQuickLog(true)}
         />
         <MicroNutrientTable totals={totals} />

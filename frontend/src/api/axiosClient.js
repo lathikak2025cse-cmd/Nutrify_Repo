@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { TOKEN_STORAGE_KEY } from '../utils/jwt';
 
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const BASE_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
 const axiosClient = axios.create({
   baseURL: BASE_URL,
@@ -23,10 +23,11 @@ axiosClient.interceptors.response.use(
   (error) => {
     const status = error.response?.status;
     const data = error.response?.data;
+    const requestUrl = error.config?.url || '';
+    const isAuthEndpoint =
+      requestUrl.includes('/login') || requestUrl.includes('/register');
 
-    if (status === 401) {
-      // index.js AuthMiddleware sends plain string "Only Admins are Allowed" for non-admin role,
-      // whereas invalid/missing JWT sends JSON { message: "Unauthorized User" | "Invalid token" }.
+    if (status === 401 && !isAuthEndpoint) {
       if (typeof data !== 'string' || !data.toLowerCase().includes('admin')) {
         localStorage.removeItem(TOKEN_STORAGE_KEY);
         window.dispatchEvent(new Event('nutrify:unauthorized'));
@@ -35,13 +36,14 @@ axiosClient.interceptors.response.use(
 
     if (status === 429) {
       error.friendlyMessage =
-        typeof data === 'string'
-          ? `${data} (Rate limit: max 5 attempts per 5 minutes)`
-          : 'Too many requests. Please wait 5 minutes before trying again.';
-    } else if (typeof data === 'string') {
-      error.friendlyMessage = data;
+        data?.message ||
+        (typeof data === 'string'
+          ? data
+          : 'Too many requests. Please wait 5 minutes before trying again.');
     } else if (data?.message) {
       error.friendlyMessage = data.message;
+    } else if (typeof data === 'string') {
+      error.friendlyMessage = data;
     } else {
       error.friendlyMessage = error.message || 'Request failed';
     }

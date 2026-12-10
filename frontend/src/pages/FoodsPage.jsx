@@ -68,7 +68,7 @@ export default function FoodsPage() {
           <input
             type="text"
             className="input"
-            placeholder="Search foods by name (uses GET /foods/:name)..."
+            placeholder="Search foods by name..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />

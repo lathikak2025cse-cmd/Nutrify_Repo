@@ -1,7 +1,19 @@
-import { Utensils } from 'lucide-react';
+import { Trash2, Utensils } from 'lucide-react';
 import { computeEntryNutrition, roundNutrient } from '../../utils/nutritionCalc';
 
-export default function TrackedFoodList({ entries, loading, onOpenQuickLog }) {
+const FALLBACK_THUMB =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 52 52"><rect width="52" height="52" rx="10" fill="#eef3ef"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#55695e" font-family="sans-serif" font-size="10">Food</text></svg>'
+  );
+
+export default function TrackedFoodList({
+  entries,
+  loading,
+  deletingId,
+  onDeleteTrack,
+  onOpenQuickLog,
+}) {
   return (
     <div className="card card-pad">
       <div
@@ -47,6 +59,17 @@ export default function TrackedFoodList({ entries, loading, onOpenQuickLog }) {
                     <strong>Unknown Food Item</strong>
                     <div className="field-hint">Qty: {entry.quantity}</div>
                   </div>
+                  {onDeleteTrack && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => onDeleteTrack(entry._id)}
+                      disabled={deletingId === entry._id}
+                      aria-label="Remove entry"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  )}
                 </div>
               );
             }
@@ -55,30 +78,44 @@ export default function TrackedFoodList({ entries, loading, onOpenQuickLog }) {
               <div className="track-item" key={entry._id}>
                 <div className="track-item-left">
                   <img
-                    src={food.image}
+                    src={food.image || FALLBACK_THUMB}
                     alt={food.name}
                     className="track-thumb"
                     onError={(e) => {
-                      e.currentTarget.style.visibility = 'hidden';
+                      e.currentTarget.src = FALLBACK_THUMB;
                     }}
                   />
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontWeight: 600, fontSize: '0.96rem' }}>{food.name}</div>
                     <div className="field-hint">
                       {food.category} • Qty: <strong>{entry.quantity}</strong> (base serving:{' '}
-                      {food.servingSize})
+                      {food.servingSize} {food.servingUnit || ''})
                     </div>
                   </div>
                 </div>
 
-                <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>
-                    {roundNutrient(scaled.calories, 0)} kcal
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontWeight: 700, fontSize: '0.96rem' }}>
+                      {roundNutrient(scaled.calories, 0)} kcal
+                    </div>
+                    <div className="field-hint">
+                      P {roundNutrient(scaled.protein)}g • C {roundNutrient(scaled.carbs)}g • F{' '}
+                      {roundNutrient(scaled.fats)}g
+                    </div>
                   </div>
-                  <div className="field-hint">
-                    P {roundNutrient(scaled.protein)}g • C {roundNutrient(scaled.carbs)}g • F{' '}
-                    {roundNutrient(scaled.fats)}g
-                  </div>
+                  {onDeleteTrack && (
+                    <button
+                      type="button"
+                      className="btn btn-ghost btn-sm"
+                      onClick={() => onDeleteTrack(entry._id)}
+                      disabled={deletingId === entry._id}
+                      aria-label={`Remove ${food.name}`}
+                      title="Remove entry"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  )}
                 </div>
               </div>
             );

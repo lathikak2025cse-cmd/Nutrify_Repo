@@ -1,10 +1,15 @@
-const limiter=require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 
-const rateLimit=limiter.rateLimit({
-    windowMs:5*60*1000, //5 mins
-    limit:5,
-    message:"Wait for After 5 min"
-})
+const createAuthLimiter = () =>
+  rateLimit({
+    windowMs: 5 * 60 * 1000, // 5 minutes
+    limit: 20,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { message: 'Too many requests. Please wait 5 minutes before trying again.' },
+  });
 
+const loginLimiter = createAuthLimiter();
+const registerLimiter = createAuthLimiter();
 
-module.exports=rateLimit;
+module.exports = { loginLimiter, registerLimiter };

@@ -7,6 +7,7 @@ import AdminUsersPage from './pages/AdminUsersPage';
 import DashboardPage from './pages/DashboardPage';
 import FoodsPage from './pages/FoodsPage';
 import LoginPage from './pages/LoginPage';
+import ProfilePage from './pages/ProfilePage';
 import RegisterPage from './pages/RegisterPage';
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/foods" element={<FoodsPage />} />
+            <Route path="/profile" element={<ProfilePage />} />
 
             <Route element={<AdminRoute />}>
               <Route path="/admin/add-food" element={<AdminAddFoodPage />} />

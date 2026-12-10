@@ -8,7 +8,7 @@ const INITIAL_FOOD_FORM = {
   category: 'Fruits',
   image: '',
   servingSize: '100',
-  servingUnit: '1',
+  servingUnit: 'g',
   calories: '',
   protein: '',
   carbs: '',
@@ -27,7 +27,6 @@ const INITIAL_FOOD_FORM = {
 
 const NUMERIC_FIELDS = [
   { name: 'servingSize', label: 'Serving Size', hint: 'Numeric (e.g. 100)' },
-  { name: 'servingUnit', label: 'Serving Unit (Numeric)', hint: 'Schema requires Number (e.g. 1)' },
   { name: 'calories', label: 'Calories (kcal)' },
   { name: 'protein', label: 'Protein (g)' },
   { name: 'carbs', label: 'Carbs (g)' },
@@ -67,6 +66,9 @@ export default function AdminAddFoodPage() {
     if (!form.image.trim()) {
       return 'Image URL is required.';
     }
+    if (!form.servingUnit.trim()) {
+      return 'Serving unit is required.';
+    }
     for (const field of NUMERIC_FIELDS) {
       const raw = form[field.name];
       if (raw === '' || !Number.isFinite(Number(raw)) || Number(raw) < 0) {
@@ -104,7 +106,7 @@ export default function AdminAddFoodPage() {
       <div className="page-header">
         <div>
           <h1>Admin: Add New Food</h1>
-          <p>Create a new food entry in the database (POST /addfood — Admin role required)</p>
+          <p>Create a new food entry in the database (POST /api/foods — Admin role required)</p>
         </div>
       </div>
 
@@ -166,18 +168,35 @@ export default function AdminAddFoodPage() {
             </div>
           </div>
 
-          <div className="field">
-            <label htmlFor="food-image">Image URL</label>
-            <input
-              id="food-image"
-              name="image"
-              type="text"
-              className="input"
-              placeholder="https://example.com/food.jpg"
-              value={form.image}
-              onChange={handleChange}
-              required
-            />
+          <div className="form-grid-2">
+            <div className="field">
+              <label htmlFor="food-image">Image URL</label>
+              <input
+                id="food-image"
+                name="image"
+                type="text"
+                className="input"
+                placeholder="https://example.com/food.jpg"
+                value={form.image}
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            <div className="field">
+              <label htmlFor="food-servingUnit">Serving Unit</label>
+              <input
+                id="food-servingUnit"
+                name="servingUnit"
+                type="text"
+                className="input"
+                placeholder="e.g. g, ml, piece"
+                value={form.servingUnit}
+                onChange={handleChange}
+                required
+              />
+              <span className="field-hint">Unit label such as g, ml, piece, cup</span>
+            </div>
           </div>
 
           <div

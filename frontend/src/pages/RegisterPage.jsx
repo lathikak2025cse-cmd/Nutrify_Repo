@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { Salad } from 'lucide-react';
 import { registerUser } from '../api/authApi';
@@ -8,6 +8,7 @@ import { useAuth } from '../context/useAuth';
 export default function RegisterPage() {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
+  const redirectTimerRef = useRef(null);
 
   const [form, setForm] = useState({
     name: '',
@@ -21,6 +22,14 @@ export default function RegisterPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   if (isAuthenticated) {
     return <Navigate to="/dashboard" replace />;
@@ -39,8 +48,8 @@ export default function RegisterPage() {
     if (!Number.isFinite(ageNum) || ageNum < 16) {
       return 'Age must be a number and at least 16.';
     }
-    if (!form.email.trim()) {
-      return 'Email is required.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      return 'Please enter a valid email address.';
     }
     if (form.password.length < 8) {
       return 'Password must be at least 8 characters long.';
@@ -74,7 +83,7 @@ export default function RegisterPage() {
     try {
       const res = await registerUser(form);
       setSuccess(res?.message || 'User Created Successfully');
-      setTimeout(() => navigate('/login'), 1200);
+      redirectTimerRef.current = setTimeout(() => navigate('/login'), 1200);
     } catch (err) {
       setError(err.friendlyMessage || 'Registration failed.');
     } finally {

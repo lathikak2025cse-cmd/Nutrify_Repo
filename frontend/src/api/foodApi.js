@@ -1,24 +1,23 @@
 import axiosClient from './axiosClient';
 
 /**
- * GET /foods
+ * GET /api/foods
  */
 export async function getAllFoods() {
-  const res = await axiosClient.get('/foods');
+  const res = await axiosClient.get('/api/foods');
   return Array.isArray(res.data) ? res.data : [];
 }
 
 /**
- * GET /foods/:name
+ * GET /api/foods/:name
  */
 export async function searchFoodsByName(name) {
-  const res = await axiosClient.get(`/foods/${encodeURIComponent(name.trim())}`);
+  const res = await axiosClient.get(`/api/foods/${encodeURIComponent(name.trim())}`);
   return Array.isArray(res.data) ? res.data : [];
 }
 
 /**
- * POST /addfood (Admin only)
- * Explicitly coerces all numeric foodSchema fields (including servingUnit) to Number.
+ * POST /api/foods (Admin only)
  */
 export async function addNewFood(payload) {
   const body = {
@@ -26,7 +25,7 @@ export async function addNewFood(payload) {
     category: payload.category,
     image: String(payload.image).trim(),
     servingSize: Number(payload.servingSize),
-    servingUnit: Number(payload.servingUnit),
+    servingUnit: String(payload.servingUnit || 'g').trim(),
     calories: Number(payload.calories),
     protein: Number(payload.protein),
     carbs: Number(payload.carbs),
@@ -42,6 +41,6 @@ export async function addNewFood(payload) {
     iron: Number(payload.iron),
     foodType: payload.foodType,
   };
-  const res = await axiosClient.post('/addfood', body);
+  const res = await axiosClient.post('/api/foods', body);
   return res.data;
 }

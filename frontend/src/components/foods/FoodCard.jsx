@@ -33,7 +33,7 @@ export default function FoodCard({ food, onViewDetails, onTrackFood }) {
         <div>
           <h3 style={{ fontSize: '1.08rem', marginBottom: '2px' }}>{food.name}</h3>
           <span className="field-hint">
-            Serving: {food.servingSize} (Unit code: {food.servingUnit})
+            Serving: {food.servingSize} {food.servingUnit || 'g'}
           </span>
         </div>
 

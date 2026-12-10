@@ -148,6 +148,8 @@ textarea {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .user-pill {
@@ -159,6 +161,9 @@ textarea {
   background: var(--surface-muted);
   font-size: 0.84rem;
   color: var(--text);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .role-badge {

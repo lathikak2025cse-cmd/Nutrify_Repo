@@ -1,42 +1,48 @@
-const mongoose=require('mongoose');
-let userSchema=mongoose.Schema({
-    name:{
-        type:String,
-        required:[true,"Name is Required"],
-        minlength:[3,"Atleast 3 char needed in name"]
-    },
-    age:{
-        type:Number,
-        required:[true,"Age is required"],
-        min:[16,"Age should be atleast 16"]
-    },
-    email:{
-        type:String,
-        unique:[true,"Email already registerd"],
-        required:[true,"please pass email id"]
-    },
-    password:{
-        type:String,
-        required:[true,"Password is required"],
-        minlength:[8,"Min 8 char are required"]
-    },
-    height:{
-        type:Number,
-        required:[true,"Height Field is mandatory"]
-    },
-    weight:{
-        type:Number,
-        required:[true,"Weight Field is Mandatory"]
-    },
-    role:{
-        type:String,
-        required:[true,"Role field is mandatory"],
-        enum:["user","admin"]
-    }
-},{timestamps:true})
+const mongoose = require('mongoose');
 
+const userSchema = mongoose.Schema(
+  {
+    name: {
+      type: String,
+      trim: true,
+      required: [true, 'Name is Required'],
+      minlength: [3, 'Atleast 3 char needed in name'],
+    },
+    age: {
+      type: Number,
+      required: [true, 'Age is required'],
+      min: [16, 'Age should be atleast 16'],
+    },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      unique: true,
+      required: [true, 'please pass email id'],
+    },
+    password: {
+      type: String,
+      required: [true, 'Password is required'],
+      minlength: [8, 'Min 8 char are required'],
+    },
+    height: {
+      type: Number,
+      required: [true, 'Height Field is mandatory'],
+    },
+    weight: {
+      type: Number,
+      required: [true, 'Weight Field is Mandatory'],
+    },
+    role: {
+      type: String,
+      required: [true, 'Role field is mandatory'],
+      enum: ['user', 'admin'],
+      default: 'user',
+    },
+  },
+  { timestamps: true }
+);
 
-let userModel=mongoose.model("users",userSchema);
+const userModel = mongoose.model('users', userSchema);
 
-
-module.exports=userModel;
+module.exports = userModel;

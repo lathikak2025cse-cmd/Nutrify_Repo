@@ -1,8 +1,8 @@
 export const TOKEN_STORAGE_KEY = 'nutrify_token';
 
 /**
- * Decodes JWT payload ({ id, role, email, iat }) signed by index.js /login.
- * Returns null if token is missing or malformed.
+ * Decodes JWT payload ({ id, role, email, iat, exp }) signed by /api/users/login.
+ * Returns null if token is missing, malformed, or expired.
  */
 export function decodeJwtPayload(token) {
   if (!token || typeof token !== 'string') return null;
@@ -18,6 +18,7 @@ export function decodeJwtPayload(token) {
     );
     const parsed = JSON.parse(jsonPayload);
     if (!parsed || !parsed.id) return null;
+    if (parsed.exp && parsed.exp * 1000 < Date.now()) return null;
     return parsed;
   } catch {
     return null;

@@ -1,41 +1,37 @@
-const jwt=require('jsonwebtoken');
+const jwt = require('jsonwebtoken');
 
-const middleware = (req,res,next)=>{
-    let auth=req.headers.authorization;
-    // console.log(auth);
-    if(!auth){
-        res.status(401).send({"message":"Unauthorized User"});
+const getJwtSecret = () => process.env.JWT_SECRET || process.env.secret_Key;
+
+const middleware = (req, res, next) => {
+  const auth = req.headers.authorization;
+  if (!auth || !auth.startsWith('Bearer ')) {
+    return res.status(401).json({ message: 'Unauthorized User' });
+  }
+
+  const token = auth.split(' ')[1];
+  if (!token) {
+    return res.status(401).json({ message: 'Unauthorized User' });
+  }
+
+  const secret = getJwtSecret();
+  if (!secret) {
+    return res.status(500).json({ message: 'Server authentication secret is not configured' });
+  }
+
+  jwt.verify(token, secret, (err, decoded) => {
+    if (err || !decoded) {
+      return res.status(401).json({ message: 'Invalid token' });
     }
-    else{
-        let token=auth.split(" ")[1];
-        if(!token){
-            res.status(401).send({"message":"Unauthorized user"})
-        }
-        else{
-            jwt.verify(token,process.env.secret_Key,(err,success)=>{
-            if(success)
-            {
-             req.user = success;
-             console.log(success)
-               next()
-            }
-                else{
-                    res.status(401).send({"message":"Invalid token"})
-                }
-            })
-        }
-    }
-}
+    req.user = decoded;
+    return next();
+  });
+};
 
+const AdminMiddleware = (req, res, next) => {
+  if (!req.user || req.user.role !== 'admin') {
+    return res.status(403).json({ message: 'Only Admins are Allowed' });
+  }
+  return next();
+};
 
-const AdminMiddleware = (req, res,next)=>{
-    if(req.user.role != "admin"){
-        res.status(401).send("Only Admins are Allowed")
-    }
-    else{
-        next()
-    }
-}
-
-
-module.exports= {middleware,AdminMiddleware};
+module.exports = { middleware, AdminMiddleware };

@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Apple, LayoutDashboard, LogOut, PlusCircle, Salad, Users } from 'lucide-react';
+import { Apple, LayoutDashboard, LogOut, PlusCircle, Salad, User, Users } from 'lucide-react';
 import { useAuth } from '../../context/useAuth';
 
 export default function Navbar() {
@@ -36,6 +36,14 @@ export default function Navbar() {
           >
             <Apple size={17} />
             <span>Foods</span>
+          </NavLink>
+
+          <NavLink
+            to="/profile"
+            className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}
+          >
+            <User size={17} />
+            <span>Profile</span>
           </NavLink>
 
           {isAdmin && (

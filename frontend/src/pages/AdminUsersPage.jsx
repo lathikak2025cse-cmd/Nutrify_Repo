@@ -52,7 +52,7 @@ export default function AdminUsersPage() {
       <div className="page-header">
         <div>
           <h1>Admin: Registered Users</h1>
-          <p>View registered users from GET /Users (Admin role required)</p>
+          <p>View registered users from GET /api/users (Admin role required)</p>
         </div>
 
         <button

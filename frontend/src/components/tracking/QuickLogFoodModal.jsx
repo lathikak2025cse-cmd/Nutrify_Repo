@@ -80,7 +80,7 @@ export default function QuickLogFoodModal({ selectedDate, onClose, onTracked }) 
           <div>
             <h2 style={{ fontSize: '1.25rem' }}>Log Food to Track</h2>
             <p className="field-hint" style={{ margin: '2px 0 0' }}>
-              Search foods via GET /foods/:name and save to {selectedDate}
+              Search foods and save to {selectedDate}
             </p>
           </div>
           <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close modal">
